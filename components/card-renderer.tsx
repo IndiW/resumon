@@ -1,130 +1,105 @@
 import { CardData } from '@/lib/types';
-import { getTypeTheme, RARITY } from '@/lib/card-type';
+import { getTypeTheme } from '@/lib/card-type';
 
-const MOVE_DAMAGE = [30, 40, 50, 60] as const;
-
-interface CardRendererProps {
-  data: CardData;
-  animateIn?: boolean;
+function initials(company: string): string {
+  const words = company.trim().split(/\s+/);
+  if (words.length >= 2) return words.map(w => w[0]).join('').slice(0, 4).toUpperCase();
+  return company.slice(0, 4).toUpperCase();
 }
 
-export default function CardRenderer({ data, animateIn = false }: CardRendererProps) {
-  const { name, jobTitle, yearsExperience, skills, currentCompany, seniorityLevel, bio, hp, artworkDataUrl } = data;
+export default function CardRenderer({ data }: { data: CardData }) {
+  const { name, jobTitle, hp, artworkDataUrl } = data;
   const theme = getTypeTheme(jobTitle);
-  const rarity = RARITY[seniorityLevel] ?? '●';
-
-  const animClass = animateIn ? 'card-stat-in' : '';
 
   return (
     <div
-      className="card-front relative w-[300px] h-[420px] rounded-2xl overflow-hidden shadow-2xl select-none"
+      className="holo-card-border relative w-[300px] h-[420px] rounded-[18px] overflow-hidden select-none"
       style={{
-        border: `8px solid ${theme.color}`,
-        background: `linear-gradient(160deg, ${theme.cardBgFrom}, ${theme.cardBgTo})`,
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
+        boxShadow: 'rgba(0,0,0,0.55) 0px 30px 60px -20px, rgba(0,0,0,0.4) 0px 0px 0px 1px',
       }}
     >
-      {/* Holo prismatic overlay */}
-      <div className="holo-overlay absolute inset-0 z-20 pointer-events-none rounded-xl" />
+      {/* White scan lines on border */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[1]"
+        style={{
+          background: 'repeating-linear-gradient(115deg, rgba(255,255,255,0.55) 0px, rgba(255,255,255,0.55) 2px, transparent 2px, transparent 26px)',
+          mixBlendMode: 'screen',
+        }}
+      />
 
-      {/* Shine spot overlay */}
-      <div className="holo-shine absolute inset-0 z-20 pointer-events-none rounded-xl" />
+      {/* Dot grain on border */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[1] opacity-[0.08]"
+        style={{
+          background: 'radial-gradient(rgba(0,0,0,0.55) 0.7px, transparent 1.2px)',
+          backgroundSize: '5px 5px',
+          mixBlendMode: 'multiply',
+        }}
+      />
 
-      {/* Card content */}
-      <div className="relative z-10 flex flex-col h-full px-2.5 pt-2 pb-2">
+      {/* Inner dark card */}
+      <div
+        className="absolute rounded-[6px] z-[2]"
+        style={{
+          inset: '13px',
+          background: '#0a0a0a',
+          boxShadow: 'inset 0 0 0 2px rgba(255,255,255,0.08)',
+        }}
+      >
+        {/* Content area */}
+        <div className="absolute overflow-hidden rounded-[4px]" style={{ inset: '6px' }}>
 
-        {/* Header: Name + HP */}
-        <div className={`flex justify-between items-baseline mb-0.5 ${animClass}`}
-             style={{ '--stat-delay': '0ms' } as React.CSSProperties}>
-          <span className="font-black text-[13px] text-gray-900 truncate max-w-[160px] leading-tight">
-            {name}
-          </span>
-          <span className="flex items-baseline gap-0.5 ml-1 flex-shrink-0">
-            <span className="text-[9px] font-bold text-gray-600">HP</span>
-            <span className="text-[18px] font-black leading-none" style={{ color: theme.color }}>
-              {hp}
-            </span>
-          </span>
-        </div>
-
-        {/* Type badge */}
-        <div className={`mb-1.5 ${animClass}`} style={{ '--stat-delay': '60ms' } as React.CSSProperties}>
-          <span
-            className="inline-block px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest"
-            style={{ backgroundColor: theme.color, color: theme.textOnColor }}
-          >
-            {jobTitle}
-          </span>
-        </div>
-
-        {/* Artwork area */}
-        <div className="relative rounded-lg overflow-hidden flex-shrink-0 mb-1.5"
-             style={{ height: '158px', border: `3px solid ${theme.color}33`, backgroundColor: '#fff' }}>
+          {/* Art — full bleed */}
           {artworkDataUrl ? (
-            <img
-              src={artworkDataUrl}
-              alt={`${name} card artwork`}
-              className="w-full h-full object-cover"
-            />
+            <img src={artworkDataUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gray-100">
-              <span className="text-4xl opacity-20">?</span>
-            </div>
+            <div
+              className="absolute inset-0"
+              style={{ background: `linear-gradient(160deg, ${theme.cardBgFrom} 0%, ${theme.cardBgTo} 100%)` }}
+            />
           )}
 
-          {/* Level badge */}
-          <div className={`absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[8px] font-black text-white ${animClass}`}
-               style={{ backgroundColor: 'rgba(0,0,0,0.65)', '--stat-delay': '120ms' } as React.CSSProperties}>
-            Lv.{yearsExperience}
+          {/* Gradient overlay for text legibility */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: 'linear-gradient(to bottom, rgba(0,0,0,0.48) 0%, transparent 22%, transparent 52%, rgba(0,0,0,0.88) 100%)',
+            }}
+          />
+
+          {/* Holo effects on artwork */}
+          <div className="holo-overlay absolute inset-0 z-10 pointer-events-none" />
+          <div className="holo-foil absolute inset-0 z-10 pointer-events-none" />
+          <div className="holo-shine absolute inset-0 z-10 pointer-events-none" />
+
+          {/* Top row: RMN + HP */}
+          <div className="absolute top-0 left-0 right-0 z-20 flex justify-between items-center px-3 pt-3">
+            <span className="text-[10px] font-black tracking-[0.25em] uppercase text-white/90">RMN</span>
+            <span className="flex items-baseline gap-0.5">
+              <span className="text-[8px] font-bold text-white/55">HP</span>
+              <span className="text-[20px] font-black text-white leading-none">{hp}</span>
+            </span>
           </div>
-        </div>
 
-        {/* Divider */}
-        <div className="border-t border-black/15 mx-0.5 mb-1" />
-
-        {/* Moves */}
-        <div className="flex flex-col gap-[3px] mb-1">
-          {skills.map((skill, i) => (
-            <div
-              key={i}
-              className={`flex items-center gap-1.5 px-1 ${animClass}`}
-              style={{ '--stat-delay': `${180 + i * 60}ms` } as React.CSSProperties}
+          {/* Bottom: type badge + name */}
+          <div className="absolute bottom-0 left-0 right-0 z-20 px-3.5 pb-4">
+            <span
+              className="inline-block px-2 py-0.5 rounded-full text-[7px] font-black uppercase tracking-widest mb-2"
+              style={{ backgroundColor: theme.color, color: theme.textOnColor }}
             >
-              <div
-                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{ backgroundColor: theme.color }}
-              />
-              <span className="flex-1 text-[10px] font-semibold text-gray-800 truncate leading-tight">
-                {skill}
-              </span>
-              <span className="text-[10px] font-black text-gray-700 flex-shrink-0">
-                {MOVE_DAMAGE[i]}
-              </span>
+              {jobTitle}
+            </span>
+            <div
+              className="text-[30px] leading-none uppercase"
+              style={{
+                color: 'rgb(247,211,59)',
+                fontFamily: 'var(--font-bungee), "Impact", condensed, sans-serif',
+                letterSpacing: '0.02em',
+              }}
+            >
+              {name}
             </div>
-          ))}
-        </div>
-
-        {/* Divider */}
-        <div className="border-t border-black/15 mx-0.5 mb-1" />
-
-        {/* Flavor text */}
-        <p className={`text-[8px] italic text-gray-500 leading-snug px-0.5 mb-auto line-clamp-2 ${animClass}`}
-           style={{ '--stat-delay': '420ms' } as React.CSSProperties}>
-          {bio}
-        </p>
-
-        {/* Bottom bar */}
-        <div className={`flex justify-between items-center px-0.5 mt-1 ${animClass}`}
-             style={{ '--stat-delay': '480ms' } as React.CSSProperties}>
-          <span className="text-[7px] text-gray-400 truncate max-w-[180px]">
-            Illus. {currentCompany}
-          </span>
-          <span
-            className="text-[11px] font-black flex-shrink-0"
-            style={{ color: theme.color }}
-          >
-            {rarity}
-          </span>
+          </div>
         </div>
       </div>
     </div>
